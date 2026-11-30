@@ -24,3 +24,7 @@ Thumbs.db
 # Arquivos temporários
 *.log
 *.tmp
+
+# Dados locais do aplicativo de cadastro
+front_segunda/cadastro.db
+front_segunda/cadastro.db-*
