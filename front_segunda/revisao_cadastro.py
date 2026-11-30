@@ -1,10 +1,11 @@
 import customtkinter as ctk
+from tkinter import messagebox
 
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
 
-
-
+# Guarda os dados somente enquanto o programa estiver aberto.
+usuario = {}
 
 
 class Aplicativo(ctk.CTk):
@@ -154,6 +155,13 @@ class Aplicativo(ctk.CTk):
         )
         self.label_valor_volume.pack()
 
+        self.botao_salvarpreferencias = ctk.CTkButton(
+            self.aba_preferencias,
+            text="Salvar Preferências",
+            command=self.salvar_perfil
+        )
+        self.botao_salvarpreferencias.pack(pady=20)
+
     def construir_abasistema(self):
         self.aba_sistema = self.janela_abas.tab("Dashboard")
 
@@ -185,27 +193,31 @@ class Aplicativo(ctk.CTk):
         if self.switch_mododark.get() == 1:
             ctk.set_appearance_mode("Dark")
         else:
-            ctk.set_appearance_mode("System")
+            ctk.set_appearance_mode("Light")
 
     def salvar_perfil(self):
-        nome = self.campo_nome.get()
-        nivel = self.radio_admin
+        nome = self.campo_nome.get().strip()
+        nivel = self.nivel_usuario.get()
 
-        if self.nivel_usuario.get() == 2:
-            nivel = "Admin"
-        else:
-            nivel = "Básico"
+        if not nome:
+            messagebox.showwarning("Confira os dados", "Digite o seu nome.", parent=self)
+            return
+        if nivel not in (1, 2):
+            messagebox.showwarning("Confira os dados", "Selecione o nível do usuário.", parent=self)
+            return
 
+        # Atualiza o dicionário com os valores preenchidos na tela.
+        usuario["nome"] = nome
+        usuario["nivel"] = "Admin" if nivel == 2 else "Básico"
+        usuario["notificacoes"] = self.checkbox_notificacoes.get()
+        usuario["idioma"] = self.menu_idiomas.get()
+        usuario["volume"] = int(self.slider_volume.get())
+        usuario["modo_escuro"] = self.switch_mododark.get()
 
-        receber_notificacoes = self.checkbox_notificacoes.get()
-
-        print("Nome:", nome)
-        print("Nível:", nivel)
-        print("Receber notificações:", receber_notificacoes)
-
-
-        self.titulo.configure(text=f"{nome} App")
-        self.subtitulo.configure(text=nivel)
+        self.titulo.configure(text=f"{usuario['nome']} App")
+        self.subtitulo.configure(text=usuario["nivel"])
+        print("Usuário:", usuario)
+        messagebox.showinfo("Cadastro", "Dados salvos nesta sessão!", parent=self)
 
     def atualizar_volume(self, novo_valor_volume):
         self.label_valor_volume.configure(

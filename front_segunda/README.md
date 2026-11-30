@@ -26,3 +26,26 @@ A consulta precisa de internet e está sujeita aos limites e ao cache do provedo
 ## Arquivos estáticos
 
 O CSS e a imagem de fundo ficam em `static/style.css` e `static/fundo.jpeg`. O Flask serve essa pasta automaticamente em `/static/`, sem uma rota para cada arquivo. No HTML, `url_for('static', filename='style.css')` gera o endereço do CSS. Dentro do CSS, `url("fundo.jpeg")` busca a imagem na mesma pasta.
+
+## Cadastro com CustomTkinter — revisão
+
+O arquivo `revisao_cadastro.py` contém a interface e guarda os dados em um
+dicionário `usuario = {}` no próprio código.
+Para executar, a partir da raiz do repositório:
+
+```sh
+python -m pip install -r front_segunda/requirements.txt
+python front_segunda/revisao_cadastro.py
+```
+
+Preencha o nome e selecione o nível Básico ou Admin. Os botões **Salvar Perfil** e
+**Salvar Preferências** salvam todos os campos: nome, nível, opção de notificações,
+idioma, volume e modo escuro. O aplicativo mostra um aviso se o nome estiver vazio
+ou se nenhum nível tiver sido selecionado.
+
+Os dados aparecem também no terminal ao salvar. Salvar novamente atualiza o mesmo
+dicionário. Os dados ficam apenas na memória e são perdidos ao encerrar o programa.
+
+Idioma, volume e notificações são preferências armazenadas para o exercício;
+não traduzem a interface, não alteram o áudio do computador e não enviam emails.
+O nível Admin é um dado do cadastro, sem autenticação ou controle de acesso.
