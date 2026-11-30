@@ -1,71 +1,16 @@
 import customtkinter as ctk
-import sqlite3
-from pathlib import Path
 from tkinter import messagebox
 
 ctk.set_appearance_mode("Dark")
 ctk.set_default_color_theme("blue")
-# O SQLite já vem com o Python. O arquivo é criado ao lado deste código.
-CAMINHO_BANCO = Path(__file__).with_name("cadastro.db")
 
-
-class BancoDados:
-    def __init__(self, caminho=CAMINHO_BANCO):
-        self.caminho = caminho
-        with sqlite3.connect(self.caminho) as conexao:
-            conexao.execute("""
-                CREATE TABLE IF NOT EXISTS perfil (
-                    id INTEGER PRIMARY KEY CHECK (id = 1),
-                    nome TEXT NOT NULL,
-                    nivel INTEGER NOT NULL CHECK (nivel IN (1, 2)),
-                    notificacoes INTEGER NOT NULL CHECK (notificacoes IN (0, 1)),
-                    idioma TEXT NOT NULL,
-                    volume INTEGER NOT NULL CHECK (volume BETWEEN 0 AND 100),
-                    modo_escuro INTEGER NOT NULL CHECK (modo_escuro IN (0, 1))
-                )
-            """)
-
-    def buscar_perfil(self):
-        with sqlite3.connect(self.caminho) as conexao:
-            conexao.row_factory = sqlite3.Row
-            return conexao.execute("SELECT * FROM perfil WHERE id = 1").fetchone()
-
-    def salvar(self, nome, nivel, notificacoes, idioma, volume, modo_escuro):
-        nome = nome.strip()
-        if not nome:
-            raise ValueError("Digite o seu nome antes de salvar.")
-        if nivel not in (1, 2):
-            raise ValueError("Selecione o nível do usuário.")
-        if idioma not in ("Português", "Inglês", "Espanhol"):
-            raise ValueError("Selecione um idioma válido.")
-
-        # Os pontos de interrogação passam os valores com segurança para o SQL.
-        # O ID fixo mantém um perfil: salvar novamente atualiza o cadastro.
-        with sqlite3.connect(self.caminho) as conexao:
-            conexao.execute("""
-                INSERT INTO perfil
-                    (id, nome, nivel, notificacoes, idioma, volume, modo_escuro)
-                VALUES (1, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(id) DO UPDATE SET
-                    nome = excluded.nome,
-                    nivel = excluded.nivel,
-                    notificacoes = excluded.notificacoes,
-                    idioma = excluded.idioma,
-                    volume = excluded.volume,
-                    modo_escuro = excluded.modo_escuro
-            """, (nome, nivel, notificacoes, idioma, volume, modo_escuro))
+# Guarda os dados somente enquanto o programa estiver aberto.
+usuario = {}
 
 
 class Aplicativo(ctk.CTk):
-    def __init__(self, caminho_banco=CAMINHO_BANCO):
+    def __init__(self):
         super().__init__()
-
-        try:
-            self.banco = BancoDados(caminho_banco)
-        except sqlite3.Error:
-            messagebox.showerror("Erro", "Não foi possível abrir o banco de dados.", parent=self)
-            self.destroy()
-            raise
 
         self.title("Sistema de Cadastro de Clientes")
         self.geometry("900x600")
@@ -91,7 +36,6 @@ class Aplicativo(ctk.CTk):
         self.construir_abaperfil()
         self.construir_abapreferencias()
         self.construir_abasistema()
-        self.carregar_dados()
 
     def construir_abalateral(self):
         self.titulo = ctk.CTkLabel(
@@ -251,55 +195,29 @@ class Aplicativo(ctk.CTk):
         else:
             ctk.set_appearance_mode("Light")
 
-    def carregar_dados(self):
-        try:
-            perfil = self.banco.buscar_perfil()
-        except sqlite3.Error:
-            messagebox.showerror("Erro", "Não foi possível carregar o perfil salvo.", parent=self)
-            return
-
-        if perfil is None:
-            return
-
-        self.campo_nome.insert(0, perfil["nome"])
-        self.nivel_usuario.set(perfil["nivel"])
-        if perfil["notificacoes"]:
-            self.checkbox_notificacoes.select()
-        self.menu_idiomas.set(perfil["idioma"])
-        self.slider_volume.set(perfil["volume"])
-        self.atualizar_volume(perfil["volume"])
-        if perfil["modo_escuro"]:
-            self.switch_mododark.select()
-        else:
-            self.switch_mododark.deselect()
-        self.mudar_modo_dark()
-        self.atualizar_identificacao(perfil["nome"], perfil["nivel"])
-
     def salvar_perfil(self):
         nome = self.campo_nome.get().strip()
         nivel = self.nivel_usuario.get()
-        try:
-            self.banco.salvar(
-                nome,
-                nivel,
-                self.checkbox_notificacoes.get(),
-                self.menu_idiomas.get(),
-                int(self.slider_volume.get()),
-                self.switch_mododark.get()
-            )
-        except ValueError as erro:
-            messagebox.showwarning("Confira os dados", str(erro), parent=self)
+
+        if not nome:
+            messagebox.showwarning("Confira os dados", "Digite o seu nome.", parent=self)
             return
-        except sqlite3.Error:
-            messagebox.showerror("Erro", "Não foi possível salvar os dados. Tente novamente.", parent=self)
+        if nivel not in (1, 2):
+            messagebox.showwarning("Confira os dados", "Selecione o nível do usuário.", parent=self)
             return
 
-        self.atualizar_identificacao(nome, nivel)
-        messagebox.showinfo("Cadastro", "Perfil e preferências salvos com sucesso!", parent=self)
+        # Atualiza o dicionário com os valores preenchidos na tela.
+        usuario["nome"] = nome
+        usuario["nivel"] = "Admin" if nivel == 2 else "Básico"
+        usuario["notificacoes"] = self.checkbox_notificacoes.get()
+        usuario["idioma"] = self.menu_idiomas.get()
+        usuario["volume"] = int(self.slider_volume.get())
+        usuario["modo_escuro"] = self.switch_mododark.get()
 
-    def atualizar_identificacao(self, nome, nivel):
-        self.titulo.configure(text=f"{nome} App")
-        self.subtitulo.configure(text="Admin" if nivel == 2 else "Básico")
+        self.titulo.configure(text=f"{usuario['nome']} App")
+        self.subtitulo.configure(text=usuario["nivel"])
+        print("Usuário:", usuario)
+        messagebox.showinfo("Cadastro", "Dados salvos nesta sessão!", parent=self)
 
     def atualizar_volume(self, novo_valor_volume):
         self.label_valor_volume.configure(

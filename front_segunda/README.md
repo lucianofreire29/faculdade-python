@@ -29,7 +29,8 @@ O CSS e a imagem de fundo ficam em `static/style.css` e `static/fundo.jpeg`. O F
 
 ## Cadastro com CustomTkinter — revisão
 
-O arquivo `revisao_cadastro.py` contém a interface e um backend simples com SQLite.
+O arquivo `revisao_cadastro.py` contém a interface e guarda os dados em um
+dicionário `usuario = {}` no próprio código.
 Para executar, a partir da raiz do repositório:
 
 ```sh
@@ -42,9 +43,8 @@ Preencha o nome e selecione o nível Básico ou Admin. Os botões **Salvar Perfi
 idioma, volume e modo escuro. O aplicativo mostra um aviso se o nome estiver vazio
 ou se nenhum nível tiver sido selecionado.
 
-O arquivo `cadastro.db` é criado automaticamente na pasta do código. Ao reabrir o
-aplicativo, os dados salvos são carregados. Existe apenas um perfil local; salvar
-novamente atualiza esse perfil. O banco não é enviado ao GitHub.
+Os dados aparecem também no terminal ao salvar. Salvar novamente atualiza o mesmo
+dicionário. Os dados ficam apenas na memória e são perdidos ao encerrar o programa.
 
 Idioma, volume e notificações são preferências armazenadas para o exercício;
 não traduzem a interface, não alteram o áudio do computador e não enviam emails.
